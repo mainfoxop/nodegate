@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="logo/NodeGate-logo.png" alt="NodeGate" width="320">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/NodeGate-logo-claro.png">
+    <img src="logo/NodeGate-logo.png" alt="NodeGate" width="360">
+  </picture>
 </p>
 
 <h1 align="center">NodeGate</h1>
@@ -58,20 +61,20 @@ O NodeGate junta as duas coisas num só lugar, rodando **no seu servidor**:
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/remoto-tv.jpg" alt="Sessão remota numa Android TV com controle direcional"><br><sub><b>Android TV / TV box</b> — controle remoto na tela, voltar, início, volume e envio de texto.</sub></td>
-    <td width="50%"><img src="docs/screenshots/mural.jpg" alt="Mural com as telas de todos os aparelhos ao vivo"><br><sub><b>Mural de telas</b> — todas as telas da frota de uma vez, por grupo, atualizando sozinhas.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/remoto-tv.jpg" alt="Sessão remota numa Android TV com controle direcional"><br><sub><b>Android TV / TV box</b> — controle remoto na tela, voltar, início, volume e envio de texto.</sub></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/mural.jpg" alt="Mural com as telas de todos os aparelhos ao vivo"><br><sub><b>Mural de telas</b> — todas as telas da frota de uma vez, por grupo, atualizando sozinhas.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/aparelhos.jpg" alt="Lista de aparelhos com grupos, filtros e miniaturas"><br><sub><b>Aparelhos</b> — grupos, etiquetas, busca por nome/modelo/IP e ações em massa.</sub></td>
-    <td><img src="docs/screenshots/detalhe.jpg" alt="Detalhes de um aparelho com telemetria e ações"><br><sub><b>Detalhes do aparelho</b> — telemetria, rede, arquivos, terminal, histórico e configurações.</sub></td>
+    <td valign="top"><img src="docs/screenshots/aparelhos.jpg" alt="Lista de aparelhos com grupos, filtros e miniaturas"><br><sub><b>Aparelhos</b> — grupos, etiquetas, busca por nome/modelo/IP e ações em massa.</sub></td>
+    <td valign="top"><img src="docs/screenshots/detalhe.jpg" alt="Detalhes de um aparelho com telemetria e ações"><br><sub><b>Detalhes do aparelho</b> — telemetria, rede, arquivos, terminal, histórico e configurações.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/sessoes.jpg" alt="Histórico de sessões remotas"><br><sub><b>Sessões</b> — quem acessou o quê, quando, por quanto tempo e de qual IP.</sub></td>
-    <td><img src="docs/screenshots/auditoria.jpg" alt="Registro de auditoria"><br><sub><b>Auditoria</b> — logins, acessos, comandos, mudanças na equipe e nos aparelhos.</sub></td>
+    <td valign="top"><img src="docs/screenshots/sessoes.jpg" alt="Histórico de sessões remotas"><br><sub><b>Sessões</b> — quem acessou o quê, quando, por quanto tempo e de qual IP.</sub></td>
+    <td valign="top"><img src="docs/screenshots/auditoria.jpg" alt="Registro de auditoria"><br><sub><b>Auditoria</b> — logins, acessos, comandos, mudanças na equipe e nos aparelhos.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/equipe.jpg" alt="Equipe com papéis e grupos permitidos"><br><sub><b>Equipe</b> — papéis (dono, administrador, técnico, visualização), grupos permitidos e convites.</sub></td>
-    <td align="center"><img src="docs/screenshots/celular.jpg" alt="Painel NodeGate no celular" width="230"><br><sub><b>No celular</b> — painel instalável (PWA) com gestos e teclado na tela remota.</sub></td>
+    <td valign="top"><img src="docs/screenshots/equipe.jpg" alt="Equipe com papéis e grupos permitidos"><br><sub><b>Equipe</b> — papéis (dono, administrador, técnico, visualização), grupos permitidos e convites.</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/celular.jpg" alt="Painel NodeGate no celular" width="230"><br><sub><b>No celular</b> — painel instalável (PWA) com gestos e teclado na tela remota.</sub></td>
   </tr>
 </table>
 
@@ -118,21 +121,21 @@ O NodeGate junta as duas coisas num só lugar, rodando **no seu servidor**:
 
 ```mermaid
 flowchart LR
-  subgraph Navegador
-    P[Painel web<br>Next.js]
-    V[Sessão remota<br>WebCodecs]
+  subgraph nav["Navegador"]
+    P["Painel web (Next.js)"]
+    V["Sessão remota (WebCodecs)"]
   end
-  subgraph Seu servidor
-    API[API + gateway<br>Fastify · PostgreSQL]
-    R[Relay<br>WebSocket]
+  subgraph srv["Seu servidor"]
+    API["API e gateway (Fastify, PostgreSQL)"]
+    R["Relay (WebSocket)"]
   end
-  A[Agente<br>Windows · Android · TV]
-  P -- HTTPS --> API
-  A -- WebSocket persistente<br>presença · telemetria · comandos --> API
-  V -- vídeo e controle --> R
-  A -- vídeo e controle --> R
-  API -. ticket assinado .-> V
-  API -. ticket assinado .-> A
+  A["Agente: Windows, Android, TV"]
+  P -->|HTTPS| API
+  A -->|"conexão permanente: presença, telemetria, comandos"| API
+  V <-->|vídeo e controle| R
+  A <-->|vídeo e controle| R
+  API -.->|ticket assinado| V
+  API -.->|ticket assinado| A
 ```
 
 O agente mantém uma conexão de saída com a API (presença, telemetria e comandos). Quando alguém abre uma sessão, a API entrega tickets assinados ao navegador e ao aparelho, e os dois se encontram no relay. Como as duas pontas só fazem conexões de saída, não é preciso abrir portas nem configurar o roteador dos aparelhos.
