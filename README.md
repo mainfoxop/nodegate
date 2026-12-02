@@ -119,24 +119,9 @@ O NodeGate junta as duas coisas num só lugar, rodando **no seu servidor**:
 
 ## 🏗️ Como funciona
 
-```mermaid
-flowchart LR
-  subgraph nav["Navegador"]
-    P["Painel web (Next.js)"]
-    V["Sessão remota (WebCodecs)"]
-  end
-  subgraph srv["Seu servidor"]
-    API["API e gateway (Fastify, PostgreSQL)"]
-    R["Relay (WebSocket)"]
-  end
-  A["Agente: Windows, Android, TV"]
-  P -->|HTTPS| API
-  A -->|"conexão permanente: presença, telemetria, comandos"| API
-  V <-->|vídeo e controle| R
-  A <-->|vídeo e controle| R
-  API -.->|ticket assinado| V
-  API -.->|ticket assinado| A
-```
+<p align="center">
+  <img src="docs/screenshots/arquitetura.jpg" alt="Arquitetura: navegador, servidor (API, gateway e relay) e aparelhos Windows e Android; o vídeo passa pelo relay e os aparelhos só fazem conexões de saída" width="900">
+</p>
 
 O agente mantém uma conexão de saída com a API (presença, telemetria e comandos). Quando alguém abre uma sessão, a API entrega tickets assinados ao navegador e ao aparelho, e os dois se encontram no relay. Como as duas pontas só fazem conexões de saída, não é preciso abrir portas nem configurar o roteador dos aparelhos.
 
