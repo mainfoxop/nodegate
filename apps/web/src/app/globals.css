@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+/* Identidade NodeGate: marinho profundo + degradê azul → ciano da logo */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", monospace;
+
+  --color-bg: #050a1a;
+  --color-bg-2: #070e24;
+  --color-surface: #0b1430;
+  --color-surface-2: #101b3d;
+  --color-surface-3: #16234b;
+  --color-line: #1c2a55;
+  --color-line-2: #26386d;
+  --color-fg: #e8edfb;
+  --color-fg-2: #a9b4d6;
+  --color-fg-3: #7f8cb6; /* contraste AA sobre o fundo */
+
+  --color-brand-900: #061238;
+  --color-brand-700: #0b2a8f;
+  --color-brand: #0a5cff;
+  --color-brand-400: #2f7dff;
+  --color-cyan: #00c8ff;
+  --color-cyan-300: #5fe0ff;
+
+  --color-ok: #22d39a;
+  --color-warn: #ffb547;
+  --color-err: #ff5470;
+
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+}
+
+:root { color-scheme: dark; }
+
+html, body { background: var(--color-bg); color: var(--color-fg); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+::selection { background: color-mix(in oklab, var(--color-brand) 45%, transparent); }
+
+/* Barras de rolagem discretas */
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-2) transparent; }
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-brand) 0%, var(--color-brand-400) 40%, var(--color-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-gradient-brand {
+  background: linear-gradient(110deg, var(--color-brand) 0%, #1f6bff 45%, var(--color-cyan) 120%);
+}
+@utility glass {
+  background: color-mix(in oklab, var(--color-surface) 78%, transparent);
+  backdrop-filter: blur(14px);
+}
+@utility grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-ok) 60%, transparent); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.dot-online { animation: pulse-ring 2s infinite; }
+
+@keyframes ripple { from { transform: translate(-50%, -50%) scale(.2); opacity: .9 } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0 } }
+.tap-ripple {
+  position: absolute; width: 36px; height: 36px; border-radius: 9999px; pointer-events: none;
+  border: 2px solid var(--color-cyan); animation: ripple .45s ease-out forwards;
+}
+.tap-ripple.long { border-color: var(--color-warn); width: 52px; height: 52px; }
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: var(--color-surface-2); }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-fg) 6%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Documentos legais */
+.legal-body ul { list-style: disc; padding-left: 1.3rem; }
+.legal-body ol { list-style: decimal; padding-left: 1.3rem; }
+.legal-body li { margin-top: .35rem; }
+.legal-body strong { color: var(--color-fg); font-weight: 600; }
+.legal-body a { color: var(--color-brand-400); }
+.legal-body a:hover { text-decoration: underline; }
+
+/* Entrada one-shot para formulários e cabeçalhos de página */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+
+/* Navegação por âncoras: rolagem suave e compensação do cabeçalho fixo */
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 76px; }
+
+/* Acessibilidade: quem pede menos movimento não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Brilho que percorre a borda (cartões em destaque) */
+@keyframes sheen { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.border-sheen {
+  background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(110deg, var(--color-brand), var(--color-cyan), var(--color-brand-400), var(--color-brand)) border-box;
+  background-size: 100% 100%, 200% 100%;
+  border: 1px solid transparent;
+  animation: sheen 6s linear infinite;
+}
+
+/* Foco visível e consistente para navegação por teclado */
+:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; border-radius: 8px; }
+
+/* ───────────── Painel: superfícies premium ───────────── */
+
+/* Cartão com leve degradê vertical e luz no topo da borda */
+@utility surface-card {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-surface-2) 70%, transparent), color-mix(in oklab, var(--color-surface) 92%, transparent) 60%);
+  border: 1px solid color-mix(in oklab, var(--color-line) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 0 color-mix(in oklab, white 5%, transparent),
+    0 1px 2px 0 rgb(0 0 0 / .25),
+    0 12px 32px -18px rgb(0 0 0 / .6);
+}
+@utility surface-inset {
+  background: color-mix(in oklab, var(--color-bg) 70%, var(--color-surface));
+  border: 1px solid var(--color-line);
+}
+
+/* Fundo ambiente do painel: brilhos de marca + grade que some nas bordas */
+.app-ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.app-ambient::before {
+  content: ""; position: absolute; inset: -20% -10% auto auto; width: 70vw; height: 70vh;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-brand) 16%, transparent), transparent);
+  filter: blur(20px);
+}
+.app-ambient::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-line) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 35%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 50% at 70% 0%, black, transparent 75%);
+}
+
+/* Item ativo da navegação lateral */
+.nav-active {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-brand) 22%, transparent), color-mix(in oklab, var(--color-brand) 4%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brand) 28%, transparent);
+}
+.nav-active::before {
+  content: ""; position: absolute; left: -12px; top: 50%; height: 20px; width: 3px; transform: translateY(-50%);
+  border-radius: 0 4px 4px 0; background: linear-gradient(var(--color-brand-400), var(--color-cyan));
+  box-shadow: 0 0 12px var(--color-cyan);
+}
+
+/* Painel do super admin: acento âmbar para nunca confundir com o painel do cliente */
+.admin-ambient::before { background: radial-gradient(closest-side, color-mix(in oklab, var(--color-warn) 12%, transparent), transparent); }
+.nav-active-admin {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-warn) 20%, transparent), color-mix(in oklab, var(--color-warn) 3%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-warn) 30%, transparent);
+}
+.nav-active-admin::before {
+  content: ""; position: absolute; left: -12px; top: 50%; height: 20px; width: 3px; transform: translateY(-50%);
+  border-radius: 0 4px 4px 0; background: linear-gradient(var(--color-warn), #ffd27a);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--color-warn) 70%, transparent);
+}
+.chart-tip { pointer-events: none; position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; }
+
+/* Entradas suaves de modais, menus e páginas */
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes slide-in-left { from { transform: translateX(-100%) } to { transform: none } }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+.anim-fade { animation: fade-in .18s ease-out both; }
+.anim-pop { animation: pop-in .22s cubic-bezier(.2,.8,.2,1) both; }
+.anim-slide { animation: slide-in-left .26s cubic-bezier(.2,.8,.2,1) both; }
+.anim-page { animation: page-in .35s cubic-bezier(.2,.7,.2,1) both; }
+
+/* Teclas de atalho */
+.kbd {
+  display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem;
+  border-radius: 6px; border: 1px solid var(--color-line-2); background: var(--color-surface-2);
+  font: 600 10.5px/1 var(--font-sans); color: var(--color-fg-3);
+}
+
+/* Tabelas do painel */
+.data-table thead th { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-3); }
+.data-table tbody tr { transition: background-color .15s; }
+.data-table tbody tr:hover { background: color-mix(in oklab, var(--color-surface-2) 55%, transparent); }
+
+/* ───── Celular / app instalado ───── */
+/* Tela de acesso remoto: sem o chat flutuante por cima e sem "puxar para atualizar" no meio do gesto. */
+html.ng-remote [data-autowhats], html.ng-remote [aria-label="Preferências de cookies"],
+html.ng-admin [data-autowhats], html.ng-admin [aria-label="Preferências de cookies"] { display: none !important; }
+html.ng-remote, html.ng-remote body { overscroll-behavior: none; overflow: hidden; }
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-x { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+/* Rolagem horizontal sem barra (abas, chips) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+/* Toques sem o atraso/realce azul do navegador */
+.touch-ui, .touch-ui * { -webkit-tap-highlight-color: transparent; }

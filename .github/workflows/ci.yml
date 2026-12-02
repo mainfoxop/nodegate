@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  servidor:
+    name: API, relay e painel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @nodegate/protocol build
+      - run: pnpm --filter @nodegate/api typecheck
+      - run: pnpm --filter @nodegate/relay build
+      - run: pnpm --filter @nodegate/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  agente-windows:
+    name: Agente Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build agents/windows/src/NodeGate/NodeGate.csproj -c Release

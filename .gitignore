@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.next/
+.turbo/
+*.log
+.env
+.env.*
+!.env.example
+agents/android/**/build/
+agents/android/.gradle/
+agents/android/local.properties
+agents/windows/**/bin/
+agents/windows/**/obj/
+*.keystore
+*.jks
+agents/windows/dist/
+agents/windows/build-dev/
+
+# Credenciais e chaves (nunca versionar)
+_privado/
+
+# Build artifacts
+*.tsbuildinfo
+marketing/out/
+marketing/**/out/
+agents/windows/src/**/bin/
+agents/windows/src/**/obj/

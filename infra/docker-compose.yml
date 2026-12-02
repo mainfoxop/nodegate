@@ -1,0 +1,66 @@
+# NodeGate — produção (VPS). As portas ficam só em 127.0.0.1: o nginx do host faz o TLS.
+# Atenção: o Docker ignora o ufw para portas publicadas, por isso nunca publique em 0.0.0.0.
+name: nodegate
+
+x-app: &app
+  image: nodegate:latest
+  restart: unless-stopped
+  env_file: .env
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nodegate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: nodegate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nodegate"]
+      interval: 5s
+      retries: 20
+
+  api:
+    <<: *app
+    build: { context: .., dockerfile: Dockerfile }
+    working_dir: /repo/apps/api
+    command: sh -c "node_modules/.bin/prisma migrate deploy && node dist/server.js"
+    environment:
+      DATABASE_URL: postgresql://nodegate:${POSTGRES_PASSWORD}@postgres:5432/nodegate
+      DATA_DIR: /data
+      PORT: "4000"
+    volumes:
+      - apidata:/data
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  relay:
+    <<: *app
+    working_dir: /repo/apps/relay
+    command: node dist/relay.js
+    environment:
+      PORT: "8795"
+      API_INTERNAL_URL: http://api:4000
+    ports: ["127.0.0.1:8795:8795"]
+    depends_on: [api]
+
+  web:
+    <<: *app
+    working_dir: /repo/apps/web/.next/standalone/apps/web
+    command: node server.js
+    environment:
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      API_INTERNAL_URL: http://api:4000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  apidata:

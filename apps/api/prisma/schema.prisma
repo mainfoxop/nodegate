@@ -1,0 +1,268 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  TECH
+  VIEWER
+}
+
+enum Platform {
+  ANDROID_TV
+  ANDROID
+  WINDOWS
+}
+
+enum SessionKind {
+  UNATTENDED
+  SUPPORT_CODE
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  name            String
+  passwordHash    String
+  totpSecret      String?
+  totpEnabled     Boolean       @default(false)
+  isPlatformAdmin Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  lastLoginAt     DateTime?
+  memberships     Membership[]
+  sessions        AuthSession[]
+}
+
+model AuthSession {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash      String   @unique
+  orgId          String?
+  ip             String?
+  userAgent      String?
+  /// Sessão aberta por um super admin "entrando como" este usuário (suporte). Vazio = sessão normal.
+  impersonatorId String?
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime
+
+  @@index([userId])
+}
+
+model Organization {
+  id                   String          @id @default(cuid())
+  name                 String
+  plan                 String          @default("trial")
+  deviceLimit          Int             @default(3)
+  seatLimit            Int             @default(2)
+  connectionLimit      Int             @default(2)
+  trialEndsAt          DateTime?
+  stripeCustomerId     String?         @unique
+  stripeSubscriptionId String?         @unique
+  subscriptionStatus   String?
+  createdAt            DateTime        @default(now())
+  memberships          Membership[]
+  devices              Device[]
+  groups               DeviceGroup[]
+  pairingCodes         PairingCode[]
+  remoteSessions       RemoteSession[]
+  auditLogs            AuditLog[]
+  invitations          Invitation[]
+
+  @@index([createdAt])
+}
+
+model Membership {
+  id        String       @id @default(cuid())
+  userId    String
+  orgId     String
+  role      Role
+  /// Vazio = acesso a todos os grupos
+  groupIds  String[]     @default([])
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, orgId])
+}
+
+model Invitation {
+  id        String       @id @default(cuid())
+  orgId     String
+  email     String
+  role      Role
+  tokenHash String       @unique
+  expiresAt DateTime
+  createdAt DateTime     @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model DeviceGroup {
+  id        String       @id @default(cuid())
+  orgId     String
+  name      String
+  color     String       @default("#0a5cff")
+  createdAt DateTime     @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  devices   Device[]
+
+  @@index([orgId])
+}
+
+model Device {
+  id                String          @id @default(cuid())
+  orgId             String
+  groupId           String?
+  name              String
+  platform          Platform
+  manufacturer      String?
+  model             String?
+  osVersion         String?
+  agentVersion      String?
+  hostname          String?
+  tags              String[]        @default([])
+  notes             String?
+  tokenHash         String          @unique
+  info              Json?
+  telemetry         Json?
+  lastSeenAt        DateTime?
+  lastIp            String?
+  thumbnailAt       DateTime?
+  showSessionBanner Boolean         @default(false)
+  accessPassword    Boolean         @default(false)
+  accessConsent     Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+  org               Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  group             DeviceGroup?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  remoteSessions    RemoteSession[]
+
+  @@index([orgId])
+  @@index([lastSeenAt])
+}
+
+model PairingCode {
+  code      String       @id
+  orgId     String
+  groupId   String?
+  createdBy String
+  expiresAt DateTime
+  usedAt    DateTime?
+  deviceId  String?
+  createdAt DateTime     @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model RemoteSession {
+  id         String       @id
+  orgId      String
+  deviceId   String
+  userId     String?
+  kind       SessionKind  @default(UNATTENDED)
+  ip         String?
+  startedAt  DateTime     @default(now())
+  endedAt    DateTime?
+  endReason  String?
+  authStatus String?
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  device     Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, startedAt])
+  @@index([deviceId])
+  @@index([startedAt])
+}
+
+model AuditLog {
+  id        String       @id @default(cuid())
+  orgId     String
+  userId    String?
+  deviceId  String?
+  action    String
+  meta      Json?
+  ip        String?
+  createdAt DateTime     @default(now())
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([createdAt])
+}
+
+/**
+ * Configurações do sistema (ex.: segredo do webhook do Stripe criado automaticamente).
+ */
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ───── Licenças do app Android (vendidas na nuvem NodeGate, usadas em servidores próprios) ─────
+
+enum LicenseStatus {
+  ACTIVE
+  REVOKED
+}
+
+model License {
+  id                  String         @id @default(cuid())
+  /// Chave mostrada ao cliente: NGA-XXXX-XXXX-XXXX
+  key                 String         @unique
+  userId              String
+  status              LicenseStatus  @default(ACTIVE)
+  /// Versões do app lançadas até esta data estão incluídas (renovação estende +12 meses).
+  updatesUntil        DateTime
+  /// Hash do aparelho vinculado (null = livre para ativar).
+  deviceFingerprint   String?
+  /// Chave PÚBLICA (EC P-256, SPKI base64) gerada no Keystore do aparelho na ativação.
+  /// A privada nunca sai do chip; o aparelho prova posse dela assinando um desafio ao conectar.
+  deviceKeyB64        String?
+  /// Onde a chave vive: "strongbox" | "tee" | "software" (sinal de robustez, informado pelo app).
+  deviceKeyKind       String?
+  deviceLabel         String?
+  activatedAt         DateTime?
+  lastCheckAt         DateTime?
+  lastIp              String?
+  /// Última vez que foi desvinculada (limita transferências).
+  releasedAt          DateTime?
+  transfers           Int            @default(0)
+  stripePaymentIntent String?
+  note                String?
+  createdAt           DateTime       @default(now())
+  events              LicenseEvent[]
+
+  @@index([userId])
+  @@index([stripePaymentIntent])
+  @@index([deviceFingerprint])
+}
+
+model LicenseEvent {
+  id        String   @id @default(cuid())
+  licenseId String
+  type      String
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+  license   License  @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  @@index([licenseId, createdAt])
+}
+
+/// Versões publicadas do APK (download pela página de licenças).
+model AppRelease {
+  id          String   @id @default(cuid())
+  version     String   @unique
+  versionCode Int
+  /// BuildConfig.BUILD_TIME_MS do APK — define quais licenças podem baixá-lo.
+  buildTime   DateTime
+  file        String
+  size        Int
+  sha256      String
+  notes       String?
+  createdAt   DateTime @default(now())
+}
