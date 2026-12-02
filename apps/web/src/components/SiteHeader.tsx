@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, Github, Star } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { cn } from '@/components/ui';
+import { GITHUB_URL, STARS_MIN_TO_SHOW, formatStars } from '@/lib/github';
 
 const LINKS = [
   { href: '/#recursos', label: 'Recursos' },
@@ -14,7 +15,8 @@ const LINKS = [
   { href: '/download', label: 'Download' },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ stars = null }: { stars?: number | null }) {
+  const showStars = stars !== null && stars >= STARS_MIN_TO_SHOW;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -45,6 +47,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <a
+            href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
+            title="O NodeGate tem código aberto: veja no GitHub"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line-2 px-3 text-sm font-medium text-fg-2 transition hover:border-brand/40 hover:text-fg"
+          >
+            <Github className="h-4 w-4" />GitHub
+            {showStars && <span className="ml-0.5 inline-flex items-center gap-1 border-l border-line-2 pl-2 text-xs text-fg-3"><Star className="h-3 w-3" />{formatStars(stars!)}</span>}
+          </a>
           <Link href="/login" className="rounded-xl px-4 py-2 text-sm font-medium text-fg-2 transition hover:text-fg">Entrar</Link>
           <Link href="/cadastro" className="group inline-flex items-center gap-1.5 rounded-xl bg-gradient-brand px-4 py-2 text-sm font-medium text-white shadow-[0_8px_24px_-10px_rgba(10,92,255,.9)] transition hover:brightness-110">
             Teste grátis<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
@@ -76,6 +86,12 @@ export function SiteHeader() {
                 {l.label}
               </a>
             ))}
+            <a
+              href={GITHUB_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-4 py-3 text-[15px] font-medium text-fg-2 transition hover:bg-surface-2 hover:text-fg"
+            >
+              <Github className="h-4 w-4" />Código aberto no GitHub
+            </a>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Link href="/login" onClick={() => setOpen(false)} className="flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-medium text-fg hover:bg-surface-2">Entrar</Link>
               <Link href="/cadastro" onClick={() => setOpen(false)} className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-gradient-brand text-sm font-medium text-white">Teste grátis<ArrowRight className="h-3.5 w-3.5" /></Link>

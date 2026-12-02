@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
-  Check, ChevronsUpDown, CreditCard, KeyRound, History, LayoutDashboard, LayoutGrid, LogOut, Megaphone, Menu, MonitorSmartphone, Search, Settings, ShieldAlert, ShieldCheck, Sparkles, Users, X,
+  Check, ChevronsUpDown, CreditCard, Github, KeyRound, History, LayoutDashboard, LayoutGrid, LogOut, Megaphone, Menu, MonitorSmartphone, Search, Settings, ShieldAlert, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
@@ -12,6 +12,7 @@ import { ROLE_LABEL } from '@/lib/format';
 import { Logo } from '@/components/Logo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { InstallMenuItem } from '@/components/InstallApp';
+import { GITHUB_URL } from '@/lib/github';
 import { Avatar, cn, initials, Progress, Spinner } from '@/components/ui';
 
 const SECTIONS = [
@@ -209,6 +210,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
                   <div className="my-1 h-px bg-line" />
                   <Link href="/painel/configuracoes" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg"><Settings className="h-4 w-4" />Minha conta</Link>
                   <Link href="/painel/plano" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg"><CreditCard className="h-4 w-4" />Plano e cobrança</Link>
+                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenu(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg"><Github className="h-4 w-4" />Código aberto no GitHub</a>
                   <InstallMenuItem />
                   {me?.user.isPlatformAdmin && (
                     <>
